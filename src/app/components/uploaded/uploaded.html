@@ -1,0 +1,91 @@
+<div class="uploaded-container">
+
+  <div class="card filter-card mb-4">
+    <div class="card-body">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Search Lab Number</label>
+          <input 
+            type="text"
+            class="form-control shadow-sm"
+            placeholder="Enter lab number..."
+            [(ngModel)]="searchLab"
+            [disabled]="!canSearchLab"
+            (input)="applySearchFilter()">
+        </div>
+
+        
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">From Date</label>
+          <input 
+            type="date"
+            class="form-control shadow-sm"
+            [(ngModel)]="startDate"
+            (change)="resetLabSearch()">
+        </div>
+
+        
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">To Date</label>
+          <input 
+            type="date"
+            class="form-control shadow-sm"
+            [(ngModel)]="endDate"
+            (change)="resetLabSearch()">
+        </div>
+
+        
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-primary w-100 shadow-sm"
+                  (click)="searchUploadedOrders()">
+            Search
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered custom-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Lab Number</th>
+          <th>Uploaded Date</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let item of filteredData">
+          <td>{{ item.name || '-' }}</td>
+          <td>{{ item.labNumber }}</td>
+          <td>{{ item.createdDate || item.uploadedDate || item.date || item.createdOn | date }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="d-flex justify-content-center my-3" *ngIf="totalPages > 1">
+
+    <button class="btn btn-outline-primary me-2"
+            [disabled]="page === 0"
+            (click)="searchUploadedOrders(page - 1)">
+      Previous
+    </button>
+
+    <span class="align-self-center mx-2">
+      Page {{ page + 1 }} of {{ totalPages }}
+    </span>
+
+    <button class="btn btn-outline-primary"
+            [disabled]="page >= totalPages - 1"
+            (click)="searchUploadedOrders(page + 1)">
+      Next
+    </button>
+
+  </div>
+
+</div>
