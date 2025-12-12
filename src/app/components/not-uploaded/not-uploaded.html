@@ -4,7 +4,6 @@
     <div class="card-body">
       <div class="row g-4 align-items-end">
 
-        
         <div class="col-md-4">
           <label class="form-label fw-semibold">From Date</label>
           <input type="date"
@@ -22,8 +21,55 @@
                  (change)="resetSelections()">
         </div>
 
-       
-        <div class="col-md-4 d-flex align-items-end">
+        
+        <div class="col-md-4">
+          <div style="position: relative;">
+
+            <div class="d-flex align-items-center gap-2">
+
+              
+              <input type="checkbox"
+                     class="form-check-input"
+                     [(ngModel)]="enableTestSearch"
+                     (change)="onTestSearchToggle()">
+
+              
+              <input type="text"
+                     class="form-control shadow-sm"
+                     placeholder="Search Test..."
+                     [(ngModel)]="testSearch"
+                     [disabled]="!enableTestSearch"
+                     (input)="filterTestSuggestions()">
+
+            </div>
+
+            
+            <div *ngIf="enableTestSearch && filteredTests.length > 0"
+                 class="border rounded bg-white p-2 shadow-sm"
+                 style="
+                    position: absolute;
+                    top: 45px;
+                    left: 38px;
+                    right: 0;
+                    max-height: 200px;
+                    overflow-y: auto;
+                    z-index: 20;
+                 ">
+
+              <div *ngFor="let t of filteredTests"
+                   (click)="selectTest(t)"
+                   style="cursor: pointer; padding: 6px;"
+                   class="hover-bg-light">
+                {{ t }}
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        
+        <div class="col-md-4 d-flex align-items-end mt-2">
           <button class="btn btn-primary btn-sm w-50 shadow-sm"
                   (click)="searchPendingOrders()">
             Search
@@ -34,21 +80,31 @@
     </div>
   </div>
 
-  
+
   <div class="d-flex justify-content-end mb-3 gap-2">
+
     <button class="btn btn-secondary shadow-sm"
-        (click)="selectAllOnPage()">
+            (click)="selectAllOnPage()">
       Select All
     </button>
 
+    
     <button class="btn btn-primary shadow-sm"
-            [disabled]="!anySelected"
+            [disabled]="!enableTestSearch || !testSearch"
+            (click)="resendSelectedTests()">
+      Resend Selected Tests
+    </button>
+
+    
+    <button class="btn btn-primary shadow-sm"
+            [disabled]="enableTestSearch || !anySelected"
             (click)="resendSelected()">
       Resend
     </button>
+
   </div>
 
-  
+
   <div class="table-responsive">
     <table class="table table-hover table-bordered custom-table">
       <thead>
@@ -70,10 +126,9 @@
           </td>
           <td>{{ item.name || '-' }}</td>
           <td>{{ item.labNumber }}</td>
-          <td>{{ item.createdDate| date }}</td>
+          <td>{{ item.createdDate | date }}</td>
         </tr>
       </tbody>
-
     </table>
   </div>
 
@@ -82,7 +137,7 @@
 
     <button class="btn btn-outline-primary me-2"
             [disabled]="page === 0"
-            (click)="searchPendingOrders(page - 1)">
+            (click)="searchPendingOrders(page-1)">
       Previous
     </button>
 
@@ -92,7 +147,7 @@
 
     <button class="btn btn-outline-primary"
             [disabled]="page >= totalPages - 1"
-            (click)="searchPendingOrders(page + 1)">
+            (click)="searchPendingOrders(page+1)">
       Next
     </button>
 

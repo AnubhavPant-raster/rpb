@@ -11,71 +11,145 @@ import { OrdersService } from '../../services/pending-orders';
   styleUrl: './not-uploaded.css',
 })
 export class NotUploaded implements OnInit {
-  startDate: string = '';
-  endDate: string = '';
 
-  
-  page = 0;          
-  size = 50;         
-  totalPages = 0;    
+  startDate = '';
+  endDate = '';
+
+  page = 0;
+  size = 50;
+  totalPages = 0;
+
+  enableTestSearch = false;
+  testSearch = '';
+
+  allTests: string[] = [];
+  filteredTests: string[] = [];
 
   originalData: any[] = [];
   filteredData: any[] = [];
 
-  selected: { [key: number]: boolean } = {};
+  selected: { [key: string]: boolean } = {};
 
   constructor(private pendingOrdersService: OrdersService) {}
 
   ngOnInit() {
-    this.loadAllPendingOrders(); 
+    this.loadAllPendingOrders();
   }
 
+  
   loadAllPendingOrders() {
     this.pendingOrdersService.getPendingOrders().subscribe({
       next: (data: any) => {
-        
-        this.originalData = Array.isArray(data) ? data : (data.content || []);
-        this.filteredData = [...this.originalData];
+
+        const content = Array.isArray(data) ? data : (data.content ?? []);
+
+        this.originalData = content;
+        this.filteredData = [...content];
+
+        this.totalPages = Array.isArray(data) ? 1 : (data.totalPages ?? 1);
+
         this.initializeSelection();
       },
-      error: err => console.error('Error loading pending orders:', err)
+      error: err => console.error("Error loading pending orders:", err)
     });
   }
 
   
-  searchPendingOrders(targetPage: number = this.page) {
+  searchPendingOrders(targetPage: number = 0) {
+
     if (!this.startDate || !this.endDate) {
-      alert('Please select both From Date and To Date.');
+      alert("Please select both From Date and To Date.");
       return;
     }
 
     
-    if (targetPage < 0) targetPage = 0;
-    if (this.totalPages && targetPage > this.totalPages - 1) {
-      targetPage = this.totalPages - 1;
-    }
-
     this.page = targetPage;
 
+    
+    if (!this.enableTestSearch) {
+
+      this.pendingOrdersService
+        .searchPendingOrdersByDate(this.startDate, this.endDate, this.page, this.size)
+        .subscribe({
+          next: (data: any) => {
+
+            this.filteredData = Array.isArray(data.content)
+              ? data.content
+              : (Array.isArray(data) ? data : []);
+
+            this.totalPages = data.totalPages ?? 1;
+            this.initializeSelection();
+          },
+          error: err => console.error("Error (normal search):", err)
+        });
+
+      return; 
+    }
+
+    
+    if (this.testSearch.trim().length === 0) {
+      alert("Enter a test name first.");
+      return;
+    }
+
     this.pendingOrdersService
-      .searchPendingOrdersByDate(this.startDate, this.endDate, this.page, this.size)
+      .searchPendingOrdersWithTest(
+        this.startDate,
+        this.endDate,
+        this.testSearch.trim(),
+        this.page,
+        this.size
+      )
       .subscribe({
         next: (data: any) => {
-          
-          this.originalData = data.content || [];
-          this.filteredData = [...this.originalData];
 
-          this.totalPages = data.totalPages ?? 0;   
+          this.filteredData = Array.isArray(data.content)
+            ? data.content
+            : (Array.isArray(data) ? data : []);
+
+          this.totalPages = data.totalPages ?? 1;
+
           this.initializeSelection();
         },
-        error: err => console.error('Error fetching pending orders:', err)
+        error: err => console.error("Error (test search):", err)
       });
   }
 
-  resetSelections() {
-    this.selected = {};
+  
+  onTestSearchToggle() {
+
+    if (!this.enableTestSearch) {
+      
+      this.testSearch = "";
+      this.filteredTests = [];
+      return;
+    }
+
+    
+    this.pendingOrdersService.getTestList(this.startDate, this.endDate).subscribe({
+      next: (res: any) => {
+        this.allTests = Array.isArray(res) ? res : [];
+        this.filteredTests = [...this.allTests];
+      },
+      error: err => console.error("Error loading test list:", err)
+    });
   }
 
+  
+  filterTestSuggestions() {
+    const term = this.testSearch.toLowerCase().trim();
+
+    this.filteredTests = this.allTests.filter(t =>
+      t.toLowerCase().includes(term)
+    );
+  }
+
+  selectTest(test: string) {
+    this.testSearch = test;
+    this.filteredTests = [];
+  }
+
+  
   initializeSelection() {
     this.selected = {};
     this.filteredData.forEach(item => {
@@ -85,54 +159,70 @@ export class NotUploaded implements OnInit {
     });
   }
 
-  resendAll() {
-    const allLabs = this.filteredData.map(item => item.labNumber);
-
-    this.pendingOrdersService.reUploadOrders(allLabs).subscribe({
-      next: (res:any[]) => {
-        console.log("Resend All Response:", res);
-        alert("All items resent successfully!");
-      },
-      error: err => {
-        console.error("Error:", err);
-        alert("Failed to resend all items.");
-      }
-    });
+  resetSelections() {
+    this.selected = {};
   }
 
+  
   selectAllOnPage() {
     this.filteredData.forEach(item => {
       this.selected[item.labNumber] = true;
     });
   }
 
-
   resendSelected() {
+
+    if (this.enableTestSearch) return; 
+
     const selectedLabs = this.filteredData
       .filter(item => this.selected[item.labNumber])
       .map(item => item.labNumber);
 
     if (selectedLabs.length === 0) {
-      alert("Please select at least one item.");
+      alert("Please select at least one record.");
       return;
     }
 
     this.pendingOrdersService.reUploadOrders(selectedLabs).subscribe({
-      next: (res:any[]) => {
-        console.log("Response:", res);
+      next: res => {
+        console.log("Resend selected:", res);
         alert("Selected items resent successfully!");
       },
-      error: err => {
-        console.error("Error:", err);
-        alert("Failed to resend selected items.");
-      }
+      error: err => console.error("Resend error:", err)
     });
   }
 
+  
+  resendSelectedTests() {
+
+    if (!this.enableTestSearch || !this.testSearch.trim()) {
+      alert("Enable test search and enter a test name.");
+      return;
+    }
+
+    const selectedLabs = this.filteredData
+      .filter(item => this.selected[item.labNumber])
+      .map(item => item.labNumber);
+
+    const params = {
+      fromDate: this.startDate,
+      toDate: this.endDate,
+      testName: this.testSearch.trim()
+    };
+
+    this.pendingOrdersService.reUploadByTest(selectedLabs, params).subscribe({
+      next: res => {
+        console.log("Resend selected tests:", res);
+        alert("Selected test data resent successfully!");
+      },
+      error: err => console.error("Test resend error:", err)
+    });
+  }
 
   updateSelectionState() {}
 
+
   get anySelected(): boolean {
-    return this.filteredData.some(item => item.labNumber != null && this.selected[item.labNumber]);
+    return this.filteredData.some(item => this.selected[item.labNumber]);
   }
 }
