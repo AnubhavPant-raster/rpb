@@ -1,5 +1,37 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
-* {
+body {
   font-family: 'Roboto', sans-serif !important;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* ============================= */
+/* LICENSE DIALOG FIX */
+/* ============================= */
+
+.license-dialog-panel {
+  width: 820px !important;
+  max-width: 95vw !important;
+  min-width: 720px !important;
+  border-radius: 16px;
+}
+
+.license-dialog-panel .mat-mdc-dialog-container,
+.license-dialog-panel .mat-mdc-dialog-surface {
+  padding: 0 !important;
+  box-sizing: border-box;
+  overflow: visible !important;
+}
+
+.license-dialog-panel .mat-mdc-dialog-content {
+  width: 100%;
+  margin: 0;
+}
+
+/* Optional backdrop polish */
+.license-dialog-backdrop {
+  backdrop-filter: blur(3px);
+  background: rgba(0, 0, 0, 0.45);
 }

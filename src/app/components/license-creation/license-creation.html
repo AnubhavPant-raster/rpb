@@ -1,0 +1,79 @@
+<form class="license-container">
+  <mat-card class="license-card">
+
+   
+    <div class="header-row d-flex align-items-center justify-content-between">
+      <h2 class="license-title m-0">Update License</h2>
+    </div>
+
+    
+    <div class="upload-section">
+
+      
+      <div class="d-flex justify-content-center">
+        <div class="upload-box position-relative">
+
+          
+          <button
+            *ngIf="licenseFile"
+            mat-icon-button
+            matTooltip="Clear File"
+            class="clear-btn"
+            type="button"
+            (click)="clearImageField()">
+            <mat-icon>close</mat-icon>
+          </button>
+
+          
+          <input
+            id="file"
+            type="file"
+            accept=".dat"
+            class="file-input"
+            (change)="onFileChange($event)"
+          />
+
+          
+          <div class="file-icon">
+            <mat-icon *ngIf="licenseFile">insert_drive_file</mat-icon>
+            <i *ngIf="!licenseFile" class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+
+         
+          <div class="upload-text" *ngIf="!licenseFile">
+            Upload MRK File
+          </div>
+          <div class="upload-text file-name" *ngIf="licenseFile">
+            {{ licenseFile?.name }}
+          </div>
+
+        </div>
+      </div>
+
+      
+      <div class="button-row">
+
+        <button
+          mat-raised-button
+          type="button"
+          matTooltip="Generate MLK"
+          (click)="downloadMlkFile()">
+          <mat-icon>cloud_download</mat-icon>
+          <span class="btn-text d-none d-sm-inline">Generate MLK</span>
+        </button>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="button"
+          matTooltip="Upload MRK"
+          (click)="updateLicense()">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span class="btn-text d-none d-sm-inline">Upload MRK</span>
+        </button>
+
+      </div>
+
+    </div>
+  </mat-card>
+</form>

@@ -1,4 +1,4 @@
-<div class="not-uploaded-container">
+<div class="not-uploaded-container page">
 
   <div class="card filter-card mb-4">
     <div class="card-body">
@@ -80,27 +80,34 @@
     </div>
   </div>
 
+  <div *ngIf="licenseExpired"
+        class="alert alert-danger mb-3 text-center">
+      License expired. Resend actions are disabled.
+  </div>
+
 
   <div class="d-flex justify-content-end mb-3 gap-2">
 
     <button class="btn btn-secondary shadow-sm"
+            [disabled]="licenseExpired"
             (click)="selectAllOnPage()">
       Select All
     </button>
 
     
     <button class="btn btn-primary shadow-sm"
-            [disabled]="!enableTestSearch || !testSearch"
+            [disabled]="!enableTestSearch || !testSearch || licenseExpired"
             (click)="resendSelectedTests()">
       Resend Selected Tests
     </button>
 
     
     <button class="btn btn-primary shadow-sm"
-            [disabled]="enableTestSearch || !anySelected"
+            [disabled]="enableTestSearch || !anySelected || licenseExpired"
             (click)="resendSelected()">
       Resend
     </button>
+
 
   </div>
 

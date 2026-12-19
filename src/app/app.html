@@ -1,9 +1,15 @@
-<app-topnav/>
+<ng-container *ngIf="showLayout(); else fullScreen">
+  <app-topnav></app-topnav>
 
-<div class="layout-wrapper">
-  <app-sidenav></app-sidenav>
-  <div class="content-area">
-    <router-outlet></router-outlet>
+  <div class="app-shell">
+    <app-sidenav></app-sidenav>
+
+    <main class="app-content">
+      <router-outlet></router-outlet>
+    </main>
   </div>
-</div>
+</ng-container>
 
+<ng-template #fullScreen>
+  <router-outlet></router-outlet>
+</ng-template>

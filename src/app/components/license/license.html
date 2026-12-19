@@ -1,0 +1,72 @@
+<form class="license-container">
+  <mat-card class="license-card">
+
+    <!-- Header -->
+    <div class="license-header">
+      <h2 class="license-title">Update License</h2>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Close"
+        (click)="dialogRef.close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Upload section -->
+    <div class="upload-row">
+      <div class="upload-block">
+
+        <label class="upload-box">
+
+          <!-- hidden native file input -->
+          <input
+            type="file"
+            accept=".dat"
+            class="file-input"
+            (change)="onFileChange($event)"
+          />
+
+          <mat-icon class="upload-icon">
+            {{ licenseFile ? 'insert_drive_file' : 'cloud_upload' }}
+          </mat-icon>
+
+          <div class="upload-text" *ngIf="!licenseFile">
+            Upload MRK File
+          </div>
+
+          <div class="upload-text file-name" *ngIf="licenseFile">
+            {{ licenseFile?.name }}
+          </div>
+
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-buttons">
+
+      <button
+        mat-stroked-button
+        color="primary"
+        type="button"
+        (click)="downloadMlkFile()">
+        <mat-icon>cloud_download</mat-icon>
+        Generate MLK
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        [disabled]="!licenseFile"
+        (click)="updateLicense()">
+        <mat-icon>cloud_upload</mat-icon>
+        Upload MRK
+      </button>
+
+    </div>
+
+  </mat-card>
+</form>

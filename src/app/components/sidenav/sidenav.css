@@ -1,22 +1,11 @@
 .sidebar {
   width: 240px;
-  height: 100vh;
+  height: 100%;
   background: #ffffff;
   border-right: 1px solid #e5e5e5;
-  padding: 20px 0;
-  position: fixed;
-  top: 100;
-  left: 0;
-}
-
-.sidebar-header {
-  padding: 0 25px 20px 25px;
-  border-bottom: 1px solid #e5e5e5;
-}
-
-.sidebar-header h4 {
-  font-weight: 600;
-  margin: 0;
+  padding-left: 10px;
+  margin-top: 20px;
+  position: relative;
 }
 
 .nav-links {
@@ -40,10 +29,6 @@
   font-weight: 500;
   border-radius: 6px;
   transition: all 0.25s ease-in-out;
-}
-
-.nav-links a i {
-  font-size: 18px;
 }
 
 .nav-links a:hover {

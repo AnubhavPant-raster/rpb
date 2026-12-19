@@ -1,20 +1,19 @@
+.app-shell {
+  display: flex;
+  height: calc(100vh - 60px);
+  width: 100%;
+  margin-top: 60px;
+}
 
 app-sidenav {
   width: 240px;
-  flex-shrink: 0; 
-  z-index: 1;
+  flex-shrink: 0;
 }
 
-
-.layout-wrapper {
-  display: flex;
-  margin-top: 60px; 
-  height: calc(100vh - 60px);
-}
-
-.content-area {
+.app-content {
   flex: 1;
-  padding: 20px;
+  padding: 16px;
   overflow-y: auto;
-  background: #f8f9fa;
+  background: #f5f6fa;
+  box-sizing: border-box;
 }

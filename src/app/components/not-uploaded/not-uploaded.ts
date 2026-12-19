@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { OrdersService } from '../../services/pending-orders';
+import { LicenseService } from '../../services/license.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-not-uploaded',
@@ -10,7 +12,7 @@ import { OrdersService } from '../../services/pending-orders';
   templateUrl: './not-uploaded.html',
   styleUrl: './not-uploaded.css',
 })
-export class NotUploaded implements OnInit {
+export class NotUploaded implements OnInit,OnDestroy {
 
   startDate = '';
   endDate = '';
@@ -27,13 +29,25 @@ export class NotUploaded implements OnInit {
 
   originalData: any[] = [];
   filteredData: any[] = [];
+  public licenseExpired = false;
+  private licenseSub?: Subscription;
+
+
 
   selected: { [key: string]: boolean } = {};
 
-  constructor(private pendingOrdersService: OrdersService) {}
+  constructor(private pendingOrdersService: OrdersService,private licenseService:LicenseService) {}
 
   ngOnInit() {
     this.loadAllPendingOrders();
+    this.licenseService.days$.subscribe(days => {    
+      if (days === undefined) {
+        this.licenseExpired = false;
+        return;
+      }
+      this.licenseExpired = days === null || days <= 0;
+    });
+
   }
 
   
@@ -225,4 +239,9 @@ export class NotUploaded implements OnInit {
   get anySelected(): boolean {
     return this.filteredData.some(item => this.selected[item.labNumber]);
   }
+
+  ngOnDestroy(): void {
+    this.licenseSub?.unsubscribe();
+  }
+
 }

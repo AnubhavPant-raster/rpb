@@ -1,0 +1,59 @@
+
+.license-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-left: 20px;
+  padding-bottom: 8px;
+  color: #2c2c2c;
+}
+
+
+.license-content {
+  padding-top: 8px;
+  padding-bottom: 16px;
+}
+
+
+.license-message {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #555;
+  margin: 0;
+}
+
+
+.license-actions {
+  padding-top: 8px;
+}
+
+
+.license-actions button {
+  min-width: 80px;
+  font-weight: 500;
+}
+
+
+:host(.expired) .license-title {
+  color: #d32f2f;
+}
+
+:host(.expired) .license-message {
+  color: #c62828;
+}
+
+:host(.warning) .license-title {
+  color: #f57c00;
+}
+
+:host(.warning) .license-message {
+  color: #ef6c00;
+}
+
+
+:host(.active) .license-title {
+  color: #2e7d32;
+}
+
+:host(.active) .license-message {
+  color: #2e7d32;
+}
